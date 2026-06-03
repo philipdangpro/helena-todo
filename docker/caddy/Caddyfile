@@ -1,0 +1,10 @@
+:80 {
+    # Racine du projet Symfony
+    root * /var/www/helena-todo/public
+
+    # Active PHP via le container "php"
+    php_fastcgi php:9000
+
+    # Sert les fichiers statiques
+    file_server
+}

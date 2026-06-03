@@ -1,0 +1,43 @@
+version: "3.9"
+
+services:
+  php:
+    build:
+      context: ./docker/php
+    volumes:
+      # Monte le projet dans le container
+      # Permet le dev en live sans rebuild
+      - .:/var/www/helena-todo
+    working_dir: /var/www/helena-todo
+    depends_on:
+      - db
+
+  caddy:
+    image: caddy:2
+    ports:
+      # Accès via http://localhost:8080
+      - "8080:80"
+    volumes:
+      # Code Symfony accessible par Caddy
+      - .:/var/www/helena-todo
+      # Configuration du serveur web
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile
+    depends_on:
+      - php
+
+  db:
+    image: postgres:15
+    environment:
+      # Credentials simples pour dev
+      POSTGRES_DB: helena
+      POSTGRES_USER: helena
+      POSTGRES_PASSWORD: helena
+    volumes:
+      # Persistance des données (sinon perdues au restart)
+      - db_data:/var/lib/postgresql/data
+    ports:
+      # Exposé pour debug (ex: DBeaver)
+      - "5432:5432"
+
+volumes:
+  db_data:
